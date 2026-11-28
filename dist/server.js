@@ -10,7 +10,24 @@ const path_1 = __importDefault(require("path"));
 const app = (0, express_1.default)();
 const port = Number(process.env.PORT) || 8000;
 const jsonPath = path_1.default.resolve(process.cwd(), "data", "pokedex.json");
-app.get("/api/items", async (_req, res) => {
+app.get("/pokemon/:id", async (req, res) => {
+    try {
+        const raw = await promises_1.default.readFile(jsonPath, "utf-8");
+        const data = JSON.parse(raw);
+        const pokemon = data.find((pkmn) => pkmn.id === Number.parseInt(req.params.id));
+        if (pokemon) {
+            res.json(pokemon);
+        }
+        else {
+            throw new Error(`Could not find Pokemon with number ${req.params.id}`);
+        }
+    }
+    catch (err) {
+        console.error(err);
+        res.status(400).json(err);
+    }
+});
+app.get("/pokemon", async (req, res) => {
     try {
         const raw = await promises_1.default.readFile(jsonPath, "utf-8");
         const data = JSON.parse(raw);
